@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-Section Birth Plan Builder</title>
+<style>
+/* Warm, calm form: cream paper, rose accent, one serif for headings */
+:root{--bg:#faf6f1;--card:#fff;--ink:#2b2624;--mute:#7a6f68;--line:#e8dfd6;--acc:#b5536b;--acc-soft:#f6e4e8;--ok:#3f7a5a}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1a19;--card:#272322;--ink:#f1ebe6;--mute:#a99d95;--line:#3a3431;--acc:#e08aa0;--acc-soft:#3a2a2f;--ok:#7cc29a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header h1{font-size:28px;margin:8px 0 4px}
+header p{color:var(--mute);margin:0 0 16px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:18px}
+.steps span{background:var(--acc-soft);color:var(--acc);padding:3px 10px;border-radius:99px}
+</style>
+<header>
+  <h1>Our C-Section Birth Plan</h1>
+  <p>Fill in the details, tick what you want, choose the incision preferences, then tap <b>Generate plan</b> at the bottom.</p>
+  <div class="steps"><span>1 Details</span><span>2 Choose wishes</span><span>3 Incision</span><span>4 Generate</span></div>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.card .hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input[type=text],input[type=date],input[type=time],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.sw{font-size:13px;font-family:system-ui,sans-serif;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sw input{width:18px;height:18px;accent-color:var(--acc)}
+.off .body{opacity:.4;pointer-events:none}
+</style>
+<section class="card" data-sec="details">
+  <h2>About us <label class="sw"><input type="checkbox" class="inc" checked> Include</label></h2>
+  <p class="hint">Leave any field blank to skip it.</p>
+  <div class="body grid">
+    <label class="f">Mother's name<input type="text" data-k="mother"></label>
+    <label class="f">Partner / support person<input type="text" data-k="partner" value="Erljohn"></label>
+    <label class="f">Baby<input type="text" data-k="baby" value="Girl, our second child"></label>
+    <label class="f">Baby's name (if chosen)<input type="text" data-k="babyname"></label>
+    <label class="f">Scheduled date<input type="date" data-k="date"></label>
+    <label class="f">Scheduled time<input type="time" data-k="time"></label>
+    <label class="f">Hospital<input type="text" data-k="hospital" value="St. Luke's Medical Center – Global City, Taguig (+63-2-8789-7700)"></label>
+    <label class="f">OB-GYN<input type="text" data-k="ob"></label>
+    <label class="f">Anesthesiologist<input type="text" data-k="anes"></label>
+    <label class="f">Pediatrician<input type="text" data-k="pedia"></label>
+    <label class="f">Mother's blood type<input type="text" data-k="blood"></label>
+    <label class="f">Allergies / medical conditions<input type="text" data-k="allergy"></label>
+    <label class="f">PhilHealth / HMO<input type="text" data-k="hmo"></label>
+    <label class="f">Room type<select data-k="room"><option value="">—</option><option>Small Private</option><option>Regular Private</option><option>Deluxe Private</option><option>Executive Private</option></select></label>
+    <label class="f">Emergency contact 1<input type="text" data-k="ec1"></label>
+    <label class="f">Emergency contact 2<input type="text" data-k="ec2"></label>
+    <label class="f" style="grid-column:1/-1">Who looks after our older daughter<input type="text" data-k="sitter"></label>
+  </div>
+</section>
+
+<style>
+.opts{list-style:none;margin:0;padding:0}
+.opts li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.opts li:first-child{border-top:0}
+.opts input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.opts small{display:block;color:var(--mute);font-size:13px}
+.extra{margin-top:10px}
+</style>
+<div id="wishSections"></div>
+
+<style>
+.radios{display:grid;gap:8px;margin-bottom:14px}
+.radio{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.radio input{margin-top:3px;accent-color:var(--acc);width:18px;height:18px;flex:none}
+.radio:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.radio small{display:block;color:var(--mute);font-size:13px}
+h3.q{font-size:16px;margin:4px 0 8px}
+.note{font-size:13px;color:var(--mute);background:var(--bg);border-left:3px solid var(--acc);padding:8px 10px;border-radius:6px;margin:0 0 12px}
+</style>
+<section class="card" data-sec="incision">
+  <h2>Incision and closure <label class="sw"><input type="checkbox" class="inc" checked> Include</label></h2>
+  <p class="note">These are preferences to discuss with the OB. The surgeon makes the final choice based on what's safest for mother and baby on the day.</p>
+  <div class="body">
+    <h3 class="q">Skin incision (the cut you can see)</h3>
+    <div class="radios" data-r="skin">
+      <label class="radio"><input type="radio" name="skin" value="Low transverse (Pfannenstiel / “bikini cut”): a horizontal cut just above the pubic hairline" checked><span><b>Low transverse – “bikini cut”</b><small>Horizontal, just above the pubic hairline. The most common; heals well and the scar is usually hidden.</small></span></label>
+      <label class="radio"><input type="radio" name="skin" value="Vertical midline: an up-and-down cut from the navel toward the pubic bone"><span><b>Vertical midline</b><small>Up-and-down cut below the navel. Usually for emergencies or when faster access or more room is needed.</small></span></label>
+      <label class="radio"><input type="radio" name="skin" value="Same line as the previous C-section scar, if there is one"><span><b>Same line as a previous scar</b><small>Reopen along an existing C-section scar, if there is one.</small></span></label>
+      <label class="radio"><input type="radio" name="skin" value="Surgeon's choice"><span><b>Surgeon's choice</b><small>Leave it to the OB.</small></span></label>
+    </div>
+    <h3 class="q">Uterine incision (the cut on the womb)</h3>
+    <div class="radios" data-r="uterus">
+      <label class="radio"><input type="radio" name="uterus" value="Low transverse uterine incision, if possible (keeps the option of a future VBAC)" checked><span><b>Low transverse</b><small>Horizontal, in the lower part of the uterus. Most common; least bleeding; keeps a future VBAC possible.</small></span></label>
+      <label class="radio"><input type="radio" name="uterus" value="Low vertical uterine incision"><span><b>Low vertical</b><small>Vertical, in the lower uterus. Used for some baby positions or a narrow lower segment.</small></span></label>
+      <label class="radio"><input type="radio" name="uterus" value="Classical (upper vertical) uterine incision only if medically needed"><span><b>Classical (upper vertical)</b><small>Only if medically needed, e.g. a very preterm baby or placenta problems. Future births would need to be by C-section.</small></span></label>
+      <label class="radio"><input type="radio" name="uterus" value="Surgeon's choice"><span><b>Surgeon's choice</b><small>Leave it to the OB.</small></span></label>
+    </div>
+    <h3 class="q">Skin closure</h3>
+    <div class="radios" data-r="closure">
+      <label class="radio"><input type="radio" name="closure" value="Dissolvable stitches under the skin (no removal needed)" checked><span><b>Dissolvable stitches</b><small>Hidden under the skin; nothing to remove later.</small></span></label>
+      <label class="radio"><input type="radio" name="closure" value="Stitches that are removed at a follow-up visit"><span><b>Removable stitches</b><small>Taken out at a clinic visit, usually after 5–10 days.</small></span></label>
+      <label class="radio"><input type="radio" name="closure" value="Staples"><span><b>Staples</b><small>Fast to place; removed at a clinic visit.</small></span></label>
+      <label class="radio"><input type="radio" name="closure" value="Surgeon's choice"><span><b>Surgeon's choice</b><small>Leave it to the OB.</small></span></label>
+    </div>
+    <label class="f">Other notes on the incision (e.g. scar care, previous surgery)<textarea data-k="incnote"></textarea></label>
+  </div>
+</section>
+
+<style>
+.ntable{width:100%;border-collapse:collapse;font-size:14px}
+.ntable td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.ntable td:first-child{width:24px}
+.ntable select{padding:6px 8px;font-size:14px}
+.ntable small{display:block;color:var(--mute);font-size:12px}
+</style>
+<section class="card" data-sec="newborn">
+  <h2>Newborn procedures <label class="sw"><input type="checkbox" class="inc" checked> Include</label></h2>
+  <p class="hint">St. Luke's maternity package includes BCG, Hepatitis B, vitamin K and eye ointment.</p>
+  <div class="body"><table class="ntable" id="ntable"></table></div>
+</section>
+
+<style>
+.actions{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border:0;border-radius:11px;padding:12px 18px;cursor:pointer}
+.primary{background:var(--acc);color:#fff;flex:1}
+.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+</style>
+<div class="actions">
+  <button class="primary" id="gen">Generate plan</button>
+  <button class="ghost" id="reset">Reset</button>
+</div>
+
+<style>
+#out{display:none;margin-top:18px}
+.sheet{background:#fff;color:#222;border-radius:12px;padding:26px 24px;border:1px solid var(--line)}
+.sheet h1{font-size:26px;margin:0 0 2px;color:#7d2f44}
+.sheet .sub{color:#666;font-size:13px;margin:0 0 14px}
+.sheet h2{font-size:17px;color:#7d2f44;border-bottom:1px solid #eadad0;padding-bottom:4px;margin:20px 0 8px}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px}
+.sheet td{padding:5px 6px;border-bottom:1px solid #f0e8e2;vertical-align:top}
+.sheet td:first-child{color:#666;width:40%}
+.sheet ul{margin:0;padding-left:20px}
+.sheet li{margin:3px 0}
+.sheet p{margin:6px 0}
+.outbar{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.toast{color:var(--ok);font-size:14px;align-self:center}
+/* Printing (also the fallback when the PDF tool can't load): only the plan sheet */
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff}
+  .wrap>*:not(#out),.outbar,#out>.hint{display:none!important}
+  #out{display:block!important;margin:0}
+  .wrap{padding:0;max-width:none}
+  .sheet{border:0;padding:0}
+  .sheet h2{break-after:avoid}
+  .sheet tr,.sheet li{break-inside:avoid}
+}
+</style>
+<section id="out">
+  <div class="outbar">
+    <button class="primary" id="pdf">Download PDF</button>
+    <button class="ghost" id="copy">Copy plan as text</button>
+    <button class="ghost" id="edit">Back to editing</button>
+    <span class="toast" id="toast"></span>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <p class="hint" style="color:var(--mute);font-size:13px;margin-top:10px">Download the PDF to print it or send it to your OB. If the download doesn't work on your device, use your browser's Print → Save as PDF.</p>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const SECTIONS = [
+  {id:"before", title:"Before surgery", items:[
+    ["Follow the OB's fasting instructions and confirm the clear-fluid cut-off",""],
+    ["Labs and consent forms done ahead of admission if possible",""],
+    ["Partner stays with the mother during prep",""],
+    ["IV and urinary catheter placed after the anesthesia takes effect, if the team allows",""],
+    ["Explain each step before it happens",""],
+    ["Glasses or contact lenses kept with the mother until she's in the OR",""]
+  ]},
+  {id:"or", title:"In the operating room", items:[
+    ["Spinal or epidural anesthesia so the mother is awake for the birth","General anesthesia only if medically needed"],
+    ["Partner present in the OR, seated by the mother's head","Confirm with St. Luke's / the OB"],
+    ["Anti-nausea medicine available",""],
+    ["One arm left free so she can touch the baby",""],
+    ["Clear drape or lowered screen at the moment of delivery","So she can see the baby being born"],
+    ["Staff narrate what is happening",""],
+    ["Quiet room, or soft music from our phone",""],
+    ["Partner may take photos or video of the baby (not the surgery)","If hospital policy allows"]
+  ]},
+  {id:"first", title:"Baby's first minutes (Unang Yakap)", items:[
+    ["Delayed cord clamping (about 1–3 minutes) if baby is breathing well",""],
+    ["Baby dried and placed skin-to-skin on the mother's chest in the OR",""],
+    ["If the mother can't do skin-to-skin, the partner does it instead",""],
+    ["Weighing and routine checks delayed until after skin-to-skin, where possible",""],
+    ["Baby stays with a parent at all times; partner goes with her if she needs the nursery or NICU",""],
+    ["First breastfeed within the first hour",""],
+    ["Partner cuts the cord after it's clamped, if the team allows",""]
+  ]},
+  {id:"recovery", title:"Recovery for mom", items:[
+    ["Scheduled pain relief for the first days, before pain peaks",""],
+    ["Pain medicine that is safe for breastfeeding",""],
+    ["Catheter and IV removed as early as the team allows",""],
+    ["Help to sit up and walk within the first 24 hours",""],
+    ["Clear instructions on wound care, warning signs and follow-up",""],
+    ["Visitors limited to close family for the first day",""]
+  ]},
+  {id:"feeding", title:"Feeding", items:[
+    ["Exclusive breastfeeding",""],
+    ["No formula, water or pacifier without asking us first, unless medically needed",""],
+    ["Visit from a St. Luke's lactation consultant soon after birth","Help with C-section-friendly positions (side-lying, football hold)"],
+    ["If supplementing is needed, expressed breast milk first, by cup or spoon",""]
+  ]},
+  {id:"change", title:"If plans change", items:[
+    ["If labor starts early, go straight to the hospital and call the OB on the way",""],
+    ["If general anesthesia is needed, partner does skin-to-skin until the mother wakes",""],
+    ["If baby needs the NICU, partner goes with her; help the mother express milk",""],
+    ["If anything urgent comes up, decisions go to the partner, then emergency contact 1",""]
+  ]}
+];
+const NEWBORN = [
+  ["Vitamin K injection","Prevents bleeding",["Yes","Ask us first"]],
+  ["Eye ointment","",["Yes, after the first breastfeed","Yes","Ask us first"]],
+  ["Hepatitis B vaccine (birth dose)","Usually within 24 hours",["Yes","Ask us first"]],
+  ["BCG vaccine","Often before discharge",["Yes","Ask us first"]],
+  ["Expanded Newborn Screening","Heel prick after 24 hours",["Yes","Ask us first"]],
+  ["Newborn hearing screening","Before discharge",["Yes","Ask us first"]],
+  ["First bath","",["Delay at least 24 hours","Hospital's routine timing"]],
+  ["Rooming-in","",["Yes, 24 hours","Yes, but nursery at night if mother needs rest"]]
+];
+
+const host = document.getElementById("wishSections");
+SECTIONS.forEach(s=>{
+  const el=document.createElement("section");
+  el.className="card"; el.dataset.sec=s.id;
+  el.innerHTML=`<h2>${s.title} <label class="sw"><input type="checkbox" class="inc" checked> Include</label></h2>
+  <div class="body"><ul class="opts">${s.items.map((it,i)=>`<li><input type="checkbox" id="${s.id}${i}" checked><label for="${s.id}${i}">${it[0]}${it[1]?`<small>${it[1]}</small>`:""}</label></li>`).join("")}</ul>
+  <label class="f extra">Add your own wishes (one per line)<textarea data-k="extra_${s.id}"></textarea></label></div>`;
+  host.appendChild(el);
+});
+const nt=document.getElementById("ntable");
+nt.innerHTML=NEWBORN.map((n,i)=>`<tr><td><input type="checkbox" id="nb${i}" checked style="width:18px;height:18px;accent-color:var(--acc)"></td><td><label for="nb${i}">${n[0]}</label>${n[1]?`<small>${n[1]}</small>`:""}</td><td><select id="nbs${i}">${n[2].map(o=>`<option>${o}</option>`).join("")}</select></td></tr>`).join("");
+
+document.querySelectorAll(".inc").forEach(cb=>{
+  const card=cb.closest(".card");
+  const sync=()=>card.classList.toggle("off",!cb.checked);
+  cb.addEventListener("change",sync); sync();
+});
+
+// Draft save (this browser only)
+const KEY="csection-birth-plan-v1";
+function keyOf(el,i){if(el.classList.contains("inc"))return"inc_"+el.closest(".card").dataset.sec;return el.id||el.dataset.k||(el.name?el.name+":"+el.value:"i"+i)}
+function snapshot(){const d={};document.querySelectorAll("input,textarea,select").forEach((el,i)=>{const id=keyOf(el,i);d[id]=el.type==="checkbox"||el.type==="radio"?el.checked:el.value});return d}
+function restore(d){document.querySelectorAll("input,textarea,select").forEach((el,i)=>{const id=keyOf(el,i);if(!(id in d))return;if(el.type==="checkbox"||el.type==="radio")el.checked=d[id];else el.value=d[id]});document.querySelectorAll(".inc").forEach(cb=>cb.dispatchEvent(new Event("change")))}
+try{const s=localStorage.getItem(KEY);if(s)restore(JSON.parse(s))}catch(e){}
+document.addEventListener("input",()=>{try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}});
+document.addEventListener("change",()=>{try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}});
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const v=k=>(document.querySelector(`[data-k="${k}"]`)||{}).value?.trim()||"";
+const on=id=>document.querySelector(`[data-sec="${id}"] .inc`).checked;
+let plainText="";
+
+let plan=[];
+function fmtDate(d){return new Date(d+"T00:00").toLocaleDateString("en-PH",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
+function buildPlan(){
+  const B=[];const name=v("mother");
+  B.push({t:"title",x:"Birth Plan"+(name?" — "+name:"")});
+  B.push({t:"sub",x:"Planned cesarean birth · prepared "+new Date().toLocaleDateString("en-PH",{year:"numeric",month:"long",day:"numeric"})});
+  B.push({t:"p",x:"These are our wishes for our baby's birth. We know safety comes first and plans may change; please talk us through any change when you can. Thank you for caring for us."});
+  if(on("details")){
+    const rows=[["Mother","mother"],["Partner / support person","partner"],["Baby","baby"],["Baby's name","babyname"],["Scheduled date","date"],["Scheduled time","time"],["Hospital","hospital"],["Room type","room"],["OB-GYN","ob"],["Anesthesiologist","anes"],["Pediatrician","pedia"],["Mother's blood type","blood"],["Allergies / conditions","allergy"],["PhilHealth / HMO","hmo"],["Emergency contact 1","ec1"],["Emergency contact 2","ec2"],["Caring for our older daughter","sitter"]].filter(r=>v(r[1]));
+    if(rows.length){B.push({t:"h2",x:"About us"});B.push({t:"kv",rows:rows.map(r=>[r[0],r[1]==="date"?fmtDate(v(r[1])):v(r[1])])})}
+  }
+  const sec=s=>{
+    if(!on(s.id))return;
+    const all=s.items.filter((_,i)=>document.getElementById(s.id+i).checked).map(it=>it[0]).concat(v("extra_"+s.id).split("\n").map(x=>x.trim()).filter(Boolean));
+    if(!all.length)return;
+    B.push({t:"h2",x:s.title});B.push({t:"ul",items:all});
+  };
+  sec(SECTIONS[0]);
+  if(on("incision")){
+    const g=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||"";
+    B.push({t:"h2",x:"Incision and closure preferences"});
+    B.push({t:"kv",rows:[["Skin incision",g("skin")],["Uterine incision",g("uterus")],["Skin closure",g("closure")]]});
+    if(v("incnote"))B.push({t:"p",x:v("incnote")});
+    B.push({t:"note",x:"We understand the surgeon will make the final decision based on safety."});
+  }
+  SECTIONS.slice(1,3).forEach(sec);
+  if(on("newborn")){
+    const rows=NEWBORN.map((n,i)=>[n[0],document.getElementById("nbs"+i).value,document.getElementById("nb"+i).checked]).filter(r=>r[2]).map(r=>[r[0],r[1]]);
+    if(rows.length){B.push({t:"h2",x:"Newborn procedures"});B.push({t:"p",x:"Please tell us before each procedure and let a parent be present."});B.push({t:"kv",rows})}
+  }
+  SECTIONS.slice(3).forEach(sec);
+  return B;
+}
+function toHTML(B){return B.map(b=>{switch(b.t){
+  case"title":return`<h1>${esc(b.x)}</h1>`;case"sub":return`<p class="sub">${esc(b.x)}</p>`;
+  case"p":return`<p>${esc(b.x)}</p>`;case"note":return`<p class="sub">${esc(b.x)}</p>`;
+  case"h2":return`<h2>${esc(b.x)}</h2>`;
+  case"kv":return`<table>${b.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
+  case"ul":return`<ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}}).join("")}
+function toText(B){return B.map(b=>{switch(b.t){
+  case"title":return b.x.toUpperCase();case"h2":return"\n"+b.x.toUpperCase();
+  case"kv":return b.rows.map(r=>`- ${r[0]}: ${r[1]}`).join("\n");
+  case"ul":return b.items.map(x=>"- "+x).join("\n");
+  case"note":return"("+b.x+")";default:return b.x}}).join("\n")+"\n"}
+function generate(scroll=true){
+  plan=buildPlan();
+  document.getElementById("sheet").innerHTML=toHTML(plan);
+  plainText=toText(plan);
+  const out=document.getElementById("out");out.style.display="block";if(scroll)out.scrollIntoView({behavior:"smooth"});
+}
+// jsPDF's built-in Helvetica only covers WinAnsi (Latin-1 + a few symbols).
+// Map common Unicode punctuation and drop anything else (e.g. emoji) so the PDF never shows garbage.
+const WINANSI_EXTRA="€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+function pdfSafe(t){
+  return String(t).normalize("NFC")
+    .replace(/[\u2010\u2011\u2012\u2212]/g,"-").replace(/\u2015/g,"—")
+    .replace(/[\u2032]/g,"'").replace(/[\u2033]/g,'"')
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F]/g," ").replace(/[\u200B-\u200D\uFEFF]/g,"")
+    .replace(/\u2192/g,"->").replace(/\u2190/g,"<-").replace(/\u2264/g,"<=").replace(/\u2265/g,">=")
+    .replace(/\u20B1/g,"PHP ")
+    .replace(/[^\n\x20-\x7E\u00A1-\u00FF]/gu,c=>WINANSI_EXTRA.includes(c)?c:"");
+}
+function toPDF(B){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const M=18,W=210-2*M,H=297;let y=M;
+  const rose=[125,47,68],gray=[110,110,110],ink=[34,34,34];
+  const need=h=>{if(y+h>H-M){doc.addPage();y=M}};
+  const lines=(t,w,size)=>{doc.setFontSize(size);return doc.splitTextToSize(pdfSafe(t),w)};
+  B.forEach(b=>{
+    if(b.t==="title"){doc.setFont("helvetica","bold");const l=lines(b.x,W,20);need(l.length*8);doc.setTextColor(...rose);doc.text(l,M,y+6);y+=l.length*8+1}
+    else if(b.t==="sub"||b.t==="note"){doc.setFont("helvetica","italic");const l=lines(b.x,W,9.5);need(l.length*4.5+2);doc.setTextColor(...gray);doc.text(l,M,y+3.5);y+=l.length*4.5+3}
+    else if(b.t==="p"){doc.setFont("helvetica","normal");const l=lines(b.x,W,10.5);need(l.length*5+2);doc.setTextColor(...ink);doc.text(l,M,y+4);y+=l.length*5+3}
+    else if(b.t==="h2"){need(16);y+=4;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...rose);doc.text(pdfSafe(b.x),M,y+5);y+=7;doc.setDrawColor(234,218,208);doc.setLineWidth(.4);doc.line(M,y,M+W,y);y+=3}
+    else if(b.t==="kv"){b.rows.forEach(r=>{doc.setFont("helvetica","normal");const a=lines(r[0],W*.36,10),c=lines(r[1],W*.62,10.5);const h=Math.max(a.length,c.length)*5+2;need(h);doc.setFontSize(10);doc.setTextColor(...gray);doc.text(a,M,y+4);doc.setFontSize(10.5);doc.setTextColor(...ink);doc.text(c,M+W*.38,y+4);y+=h;doc.setDrawColor(240,232,226);doc.setLineWidth(.2);doc.line(M,y-.8,M+W,y-.8)})}
+    else if(b.t==="ul"){doc.setFont("helvetica","normal");b.items.forEach(x=>{const l=lines(x,W-7,10.5);need(l.length*5+1.5);doc.setTextColor(...rose);doc.setFontSize(10.5);doc.text("•",M+1,y+4);doc.setTextColor(...ink);doc.text(l,M+6,y+4);y+=l.length*5+1.5})}
+  });
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...gray);doc.text(`Birth plan · page ${i} of ${n}`,M,H-10)}
+  doc.setProperties({title:pdfSafe(B[0]&&B[0].x||"Birth plan"),subject:"Birth plan"});
+  return doc;
+}
+
+// Load jsPDF on demand if the <script> tag above failed (offline, blocked CDN, etc.)
+const JSPDF_URLS=[
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+  "https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"
+];
+function loadScript(src){return new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)})}
+async function ensureJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF)return true;
+  for(const u of JSPDF_URLS){try{await loadScript(u);if(window.jspdf&&window.jspdf.jsPDF)return true}catch(e){}}
+  return false;
+}
+
+// Claude's download bridge, when the page runs inside Claude; otherwise null
+let dl=null;
+(async()=>{try{if(typeof claude!=="undefined"&&claude.use)dl=await claude.use("downloads")}catch(e){dl=null}})();
+
+function browserDownload(bytes,filename){
+  const blob=new Blob([bytes],{type:"application/pdf"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=filename;a.rel="noopener";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function printFallback(t,msg){
+  t.textContent=msg+" Choose “Save as PDF” in the print dialog.";
+  setTimeout(()=>window.print(),300);
+}
+
+document.getElementById("pdf").onclick=async()=>{
+  const t=document.getElementById("toast");const btn=document.getElementById("pdf");
+  // Always rebuild so the PDF matches the current form, not a stale preview
+  generate(false);
+  t.textContent="Making PDF…";btn.disabled=true;
+  try{
+    if(!(await ensureJsPDF())){printFallback(t,"PDF tool couldn't load.");return}
+    let bytes;
+    try{bytes=toPDF(plan).output("arraybuffer")}
+    catch(e){console.error(e);printFallback(t,"Couldn't build the PDF.");return}
+    const name=(v("mother")||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9 _.-]/g,"").replace(/\s+/g," ").trim();
+    const filename=`Birth Plan${name?" - "+name:""}.pdf`;
+    if(dl){
+      try{const r=await dl.save({filename,data:bytes});t.textContent=r&&r.status==="saved"?"PDF saved.":"PDF sent.";return}
+      catch(e){
+        const c=e&&e.code;
+        if(c==="declined"){t.textContent="Download cancelled.";return}
+        if(c==="rate_limited"){t.textContent="Please wait a moment and try again.";return}
+        // otherwise fall through to a normal browser download
+      }
+    }
+    try{browserDownload(bytes,filename);t.textContent="PDF downloaded."}
+    catch(e){console.error(e);printFallback(t,"This browser blocked the download.")}
+  }finally{btn.disabled=false}
+};
+
+document.getElementById("gen").onclick=()=>generate();
+document.getElementById("edit").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+document.getElementById("copy").onclick=async()=>{
+  const t=document.getElementById("toast");
+  try{await navigator.clipboard.writeText(plainText);t.textContent="Copied."}
+  catch(e){
+    const r=document.createRange();r.selectNodeContents(document.getElementById("sheet"));
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+    t.textContent="Text selected — copy it from your device menu.";
+  }
+};
+document.getElementById("reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+</script>
+</body>
+</html>
